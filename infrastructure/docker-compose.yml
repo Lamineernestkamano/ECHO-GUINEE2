@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: echo-guinee-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: echo_guinee
+      POSTGRES_USER: echo
+      POSTGRES_PASSWORD: echo_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - echo_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echo -d echo_guinee"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: pgsty/silo:latest
+    container_name: echo-guinee-minio
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: echo_admin
+      MINIO_ROOT_PASSWORD: echo_minio_dev_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - echo_minio_data:/data
+
+volumes:
+  echo_postgres_data:
+  echo_minio_data:
